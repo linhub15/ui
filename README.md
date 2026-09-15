@@ -2,7 +2,7 @@
 
 A source-owned React component library built with the shadcn/ui approach, Base UI primitives, Tailwind CSS v4, and pnpm.
 
-The package currently includes `Button`, `Link`, and `TextInput`. Components expose their underlying native or Base UI props, accept `className`, and use prefixed CSS variables so the theme is safe to embed in other applications.
+The package currently includes `Button`, `FormField`, `Label`, `Link`, and `TextInput`. Components expose their underlying native or Base UI props, accept `className`, and use prefixed CSS variables so the theme is safe to embed in other applications.
 
 ## Setup
 
@@ -14,16 +14,16 @@ pnpm check
 ## Use locally
 
 ```tsx
-import { Button, Link, TextInput } from "@linhub/ui";
+import { Button, FormField, Label, Link, TextInput } from "@linhub/ui";
 import "@linhub/ui/styles.css";
 
 export function AccountForm() {
   return (
     <form className="space-y-4">
-      <label>
-        Name
-        <TextInput name="name" placeholder="Ada Lovelace" />
-      </label>
+      <FormField>
+        <Label htmlFor="name">Name</Label>
+        <TextInput id="name" name="name" placeholder="Ada Lovelace" />
+      </FormField>
       <Button type="submit">Save</Button>
       <Link href="/help">Need help?</Link>
     </form>
@@ -39,6 +39,8 @@ The root entry point is convenient, and each component also has a tree-shakable 
 
 ```tsx
 import { Button } from "@linhub/ui/button";
+import { FormField } from "@linhub/ui/form-field";
+import { Label } from "@linhub/ui/label";
 import { Link } from "@linhub/ui/link";
 import { TextInput } from "@linhub/ui/text-input";
 ```
@@ -46,6 +48,8 @@ import { TextInput } from "@linhub/ui/text-input";
 ## Development
 
 - `pnpm dev` watches the TypeScript package build.
+- `pnpm docs` starts the interactive Vite component documentation at `http://localhost:5173`.
+- `pnpm build:docs` creates a production documentation build in `docs-dist`.
 - `pnpm fmt` formats the complete repository with Oxfmt.
 - `pnpm lint` checks the complete repository with Oxlint.
 - `pnpm typecheck` validates the public TypeScript API.
