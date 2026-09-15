@@ -15,11 +15,11 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 
-import { Button } from "../../src/components/button";
-import { FormField } from "../../src/components/form_field";
-import { Label } from "../../src/components/label";
-import { Link } from "../../src/components/link";
-import { TextInput } from "../../src/components/text_input";
+import { Button } from "../components/button";
+import { FormField } from "../components/form-field";
+import { Label } from "../components/label";
+import { Link } from "../components/link";
+import { TextInput } from "../components/text-input";
 
 type ComponentName = "button" | "form-field" | "label" | "link" | "text-input";
 type TabName = "preview" | "code";
@@ -164,22 +164,22 @@ export function App() {
       ]
         .filter(Boolean)
         .join(" ");
-      return `import { Button } from "@linhub/ui/button";\nimport { IconDeviceFloppy } from "@tabler/icons-react";\n\n<Button${props ? ` ${props}` : ""}>\n  ${buttonPending ? "Saving…" : `${buttonIcon ? "<IconDeviceFloppy size={16} />\n  " : ""}Save changes`}\n</Button>`;
+      return `import { Button } from "@/components/ui/button";\nimport { IconDeviceFloppy } from "@tabler/icons-react";\n\n<Button${props ? ` ${props}` : ""}>\n  ${buttonPending ? "Saving…" : `${buttonIcon ? "<IconDeviceFloppy size={16} />\n  " : ""}Save changes`}\n</Button>`;
     }
 
     if (component === "link") {
-      return `import { Link } from "@linhub/ui/link";\n\n<Link${linkVariant === "subtle" ? ' variant="subtle"' : ""} href="/docs"${linkExternal ? ' target="_blank" rel="noreferrer"' : ""}>\n  Read the documentation\n</Link>`;
+      return `import { Link } from "@/components/ui/link";\n\n<Link${linkVariant === "subtle" ? ' variant="subtle"' : ""} href="/docs"${linkExternal ? ' target="_blank" rel="noreferrer"' : ""}>\n  Read the documentation\n</Link>`;
     }
 
     if (component === "label") {
-      return `import { Label } from "@linhub/ui/label";\n\n<Label htmlFor="email">\n  ${labelText}${labelRequired ? ' <span aria-hidden="true">*</span>' : ""}\n</Label>`;
+      return `import { Label } from "@/components/ui/label";\n\n<Label htmlFor="email">\n  ${labelText}${labelRequired ? ' <span aria-hidden="true">*</span>' : ""}\n</Label>`;
     }
 
     if (component === "form-field") {
-      return `import { FormField } from "@linhub/ui/form-field";\nimport { Label } from "@linhub/ui/label";\nimport { TextInput } from "@linhub/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput id="email"${fieldError ? " data-invalid aria-invalid" : ""} />${fieldDescription ? '\n  <p className="text-sm text-ui-muted-foreground">We’ll never share your email.</p>' : ""}${fieldError ? '\n  <p className="text-sm text-ui-destructive">Enter a valid email address.</p>' : ""}\n</FormField>`;
+      return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput id="email"${fieldError ? " data-invalid aria-invalid" : ""} />${fieldDescription ? '\n  <p className="text-sm text-ui-muted-foreground">We’ll never share your email.</p>' : ""}${fieldError ? '\n  <p className="text-sm text-ui-destructive">Enter a valid email address.</p>' : ""}\n</FormField>`;
     }
 
-    return `import { FormField } from "@linhub/ui/form-field";\nimport { Label } from "@linhub/ui/label";\nimport { TextInput } from "@linhub/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    placeholder="${inputPlaceholder}"${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? "\n    data-invalid\n    aria-invalid" : ""}\n  />\n</FormField>`;
+    return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    placeholder="${inputPlaceholder}"${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? "\n    data-invalid\n    aria-invalid" : ""}\n  />\n</FormField>`;
   }, [
     buttonDisabled,
     buttonIcon,
@@ -380,7 +380,7 @@ export function App() {
           <span className="brand-mark">
             <IconComponents size={18} />
           </span>
-          <span>@linhub/ui</span>
+          <span>Birdy UI</span>
         </div>
 
         <label className="search-field">
@@ -483,7 +483,7 @@ export function App() {
 
           <section className="usage-section">
             <h2>Usage</h2>
-            <p>Import the component from its tree-shakable package entry point.</p>
+            <p>Copy the source into your app, then import it from your local component path.</p>
             <CodeBlock code={code} />
           </section>
         </article>
