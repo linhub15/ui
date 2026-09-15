@@ -47,14 +47,13 @@ import { TextInput } from "@linhub/ui/text-input";
 
 ## Development
 
-- `pnpm dev` watches the TypeScript package build.
-- `pnpm docs` starts the interactive Vite component documentation at `http://localhost:5173`.
-- `pnpm build:docs` creates a production documentation build in `docs-dist`.
+- `pnpm dev` starts the interactive Vite component documentation at `http://localhost:5173`.
+- `pnpm build` creates a production documentation build in `docs-dist`.
+- `pnpm package` creates the distributable library in `dist`, including JavaScript, declarations, sourcemaps, and `styles.css`.
 - `pnpm fmt` formats the complete repository with Oxfmt.
 - `pnpm lint` checks the complete repository with Oxlint.
 - `pnpm typecheck` validates the public TypeScript API.
-- `pnpm build` creates ESM, CommonJS, declarations, sourcemaps, and `dist/styles.css`.
-- `pnpm check` checks formatting and lint, then runs typechecking and the complete package build.
+- `pnpm check` checks formatting and lint, then runs typechecking, packaging, and the documentation build.
 
 The root `components.json` is configured for Shadcn's Base UI-backed `base-nova` style. Use `pnpm dlx shadcn@latest add <component>` as a starting point for additional source-owned components, then adapt the generated source to this package's `--ui-*` theme contract and exports.
 

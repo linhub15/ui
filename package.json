@@ -41,17 +41,14 @@
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
-    "build": "pnpm clean && pnpm build:js && tsc --emitDeclarationOnly --outDir dist && pnpm build:css",
-    "build:docs": "vite build --config docs/vite.config.ts",
-    "build:js": "tsup",
-    "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
-    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm build && pnpm build:docs",
+    "build": "vite build --config docs/vite.config.ts",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm package && pnpm build",
     "clean": "rimraf dist",
-    "dev": "tsup --watch",
-    "docs": "vite --config docs/vite.config.ts",
+    "dev": "vite --config docs/vite.config.ts",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
     "lint": "oxlint .",
+    "package": "pnpm clean && tsup && tsc --emitDeclarationOnly --outDir dist && tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
     "typecheck": "tsc --noEmit && tsc --noEmit -p docs/tsconfig.json"
   },
   "dependencies": {
