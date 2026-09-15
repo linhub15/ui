@@ -27,8 +27,8 @@
       "import": "./dist/components/link.js"
     },
     "./text-input": {
-      "types": "./dist/components/text-input.d.ts",
-      "import": "./dist/components/text-input.js"
+      "types": "./dist/components/text_input.d.ts",
+      "import": "./dist/components/text_input.js"
     },
     "./styles.css": "./dist/styles.css"
   },
@@ -46,9 +46,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.0"
+    "cn": "^0.3.0"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
@@ -64,8 +62,8 @@
     "typescript": "^7.0.2"
   },
   "peerDependencies": {
-    "react": ">=18.0.0",
-    "react-dom": ">=18.0.0"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "engines": {
     "node": ">=20",

@@ -1,26 +1,26 @@
-import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "cn";
 import type * as React from "react";
 
-import { cn } from "@/lib/utils";
+const variants = {
+  default: "text-ui-primary underline-offset-4 hover:underline",
+  subtle: "text-ui-muted-foreground hover:text-ui-foreground",
+} as const;
 
-const linkVariants = cva(
-  "inline-flex items-center gap-1 rounded-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ui-ring/35",
-  {
-    variants: {
-      variant: {
-        default: "text-ui-primary underline-offset-4 hover:underline",
-        subtle: "text-ui-muted-foreground hover:text-ui-foreground",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  },
-);
+type LinkVariantProps = {
+  variant?: keyof typeof variants | null;
+};
 
-type LinkProps = React.ComponentProps<"a"> & VariantProps<typeof linkVariants>;
+function linkVariants({ variant }: LinkVariantProps = {}) {
+  return cn(
+    "inline-flex items-center gap-1 rounded-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ui-ring/35",
+    variants[variant ?? "default"],
+  );
+}
 
-function Link({ className, variant, ...props }: LinkProps) {
+type Props = React.ComponentProps<"a"> & LinkVariantProps;
+
+function Link({ className, variant, ...props }: Props) {
   return <a data-slot="link" className={cn(linkVariants({ variant }), className)} {...props} />;
 }
 
 export { Link, linkVariants };
-export type { LinkProps };

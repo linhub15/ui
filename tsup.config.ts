@@ -5,7 +5,7 @@ export default defineConfig({
     "src/index.ts",
     "src/components/button.tsx",
     "src/components/link.tsx",
-    "src/components/text-input.tsx",
+    "src/components/text_input.tsx",
   ],
   format: ["esm"],
   sourcemap: true,
