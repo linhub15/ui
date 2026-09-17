@@ -9,6 +9,7 @@ import {
   IconExternalLink,
   IconMenu2,
   IconMoon,
+  IconRefresh,
   IconSearch,
   IconSun,
   IconX,
@@ -19,9 +20,10 @@ import { Button } from "../components/button";
 import { FormField } from "../components/form-field";
 import { Label } from "../components/label";
 import { Link } from "../components/link";
+import { SinInput } from "../components/sin-input";
 import { TextInput } from "../components/text-input";
 
-type ComponentName = "button" | "form-field" | "label" | "link" | "text-input";
+type ComponentName = "button" | "form-field" | "label" | "link" | "sin-input" | "text-input";
 type TabName = "preview" | "code";
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -52,10 +54,35 @@ const components: { id: ComponentName; label: string; description: string }[] = 
     label: "Text Input",
     description: "A field that lets someone enter and edit a single line of text.",
   },
+  {
+    id: "sin-input",
+    label: "SIN Input",
+    description:
+      "A privacy-conscious Canadian Social Insurance Number field with numeric entry, formatting, and automatic checksum validation.",
+  },
 ];
 
 const buttonVariants: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "destructive"];
 const buttonSizes: ButtonSize[] = ["sm", "md", "lg", "icon"];
+
+function generatePotentialSin() {
+  const allowedFirstDigits = [1, 2, 3, 4, 5, 6, 7, 9];
+  const values = new Uint32Array(8);
+  crypto.getRandomValues(values);
+  const digits = [allowedFirstDigits[values[0]! % allowedFirstDigits.length]!];
+
+  for (let index = 1; index < 8; index += 1) {
+    digits.push(values[index]! % 10);
+  }
+
+  const partialSum = digits.reduce((sum, digit, index) => {
+    const adjusted = index % 2 === 1 ? digit * 2 : digit;
+    return sum + (adjusted > 9 ? adjusted - 9 : adjusted);
+  }, 0);
+  digits.push((10 - (partialSum % 10)) % 10);
+
+  return digits.join("").replace(/(\d{3})(?=\d)/g, "$1 ");
+}
 
 function SelectField({
   label,
@@ -144,6 +171,9 @@ export function App() {
   const [labelRequired, setLabelRequired] = useState(false);
   const [fieldDescription, setFieldDescription] = useState(true);
   const [fieldError, setFieldError] = useState(false);
+  const [sinRequired, setSinRequired] = useState(true);
+  const [sinDisabled, setSinDisabled] = useState(false);
+  const [sinValue, setSinValue] = useState("");
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -179,6 +209,10 @@ export function App() {
       return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput id="email"${fieldError ? " data-invalid aria-invalid" : ""} />${fieldDescription ? '\n  <p className="text-sm text-ui-muted-foreground">We’ll never share your email.</p>' : ""}${fieldError ? '\n  <p className="text-sm text-ui-destructive">Enter a valid email address.</p>' : ""}\n</FormField>`;
     }
 
+    if (component === "sin-input") {
+      return `import { SinInput } from "@/components/ui/sin-input";\n\n<SinInput${sinRequired ? " required" : ""}${sinDisabled ? " disabled" : ""} />`;
+    }
+
     return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    placeholder="${inputPlaceholder}"${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? "\n    data-invalid\n    aria-invalid" : ""}\n  />\n</FormField>`;
   }, [
     buttonDisabled,
@@ -196,6 +230,8 @@ export function App() {
     labelText,
     linkExternal,
     linkVariant,
+    sinDisabled,
+    sinRequired,
   ]);
 
   function selectComponent(id: ComponentName) {
@@ -265,6 +301,17 @@ export function App() {
           {fieldDescription && <p className="field-description">We’ll never share your email.</p>}
           {fieldError && <p className="field-error">Enter a valid email address.</p>}
         </FormField>
+      );
+    }
+
+    if (component === "sin-input") {
+      return (
+        <SinInput
+          required={sinRequired}
+          disabled={sinDisabled}
+          value={sinValue}
+          onChange={(event) => setSinValue(event.currentTarget.value)}
+        />
       );
     }
 
@@ -345,6 +392,15 @@ export function App() {
             onChange={setFieldDescription}
           />
           <SwitchField label="Error" checked={fieldError} onChange={setFieldError} />
+        </>
+      );
+    }
+
+    if (component === "sin-input") {
+      return (
+        <>
+          <SwitchField label="Required" checked={sinRequired} onChange={setSinRequired} />
+          <SwitchField label="Disabled" checked={sinDisabled} onChange={setSinDisabled} />
         </>
       );
     }
@@ -445,6 +501,20 @@ export function App() {
             <p>{active.description}</p>
           </div>
 
+          {component === "sin-input" && (
+            <aside className="sin-generator" aria-labelledby="sin-generator-title">
+              <h2 id="sin-generator-title">Need a test value?</h2>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSinValue(generatePotentialSin())}
+              >
+                <IconRefresh size={16} />
+                Generate SIN
+              </Button>
+            </aside>
+          )}
+
           <div className="tabs" role="tablist" aria-label="Component view">
             <button
               type="button"
@@ -486,6 +556,82 @@ export function App() {
             <p>Copy the source into your app, then import it from your local component path.</p>
             <CodeBlock code={code} />
           </section>
+
+          {component === "sin-input" && (
+            <section className="sin-notes" aria-labelledby="sin-rules-title">
+              <h2 id="sin-rules-title">Canadian SIN rules</h2>
+              <ul>
+                <li>
+                  A SIN must contain exactly 9 numeric digits.
+                  <sup>
+                    <a href="#sin-source-1">1</a>
+                  </sup>
+                </li>
+                <li>
+                  A SIN must pass the Modulus 10 (Luhn) check digit formula.
+                  <sup>
+                    <a href="#sin-source-2">2</a>
+                  </sup>
+                </li>
+                <li>
+                  SINs issued to temporary residents start with 9. Other SINs do not have to start
+                  with 9.
+                  <sup>
+                    <a href="#sin-source-3">3</a>
+                  </sup>
+                </li>
+                <li>
+                  A SIN that starts with 9 is temporary and expires when the holder’s immigration
+                  document expires.
+                  <sup>
+                    <a href="#sin-source-4">4</a>
+                  </sup>
+                </li>
+              </ul>
+              <p className="validation-caveat">
+                A passing checksum only confirms a plausible number. It does not prove that Service
+                Canada issued it or that it belongs to the person entering it.
+              </p>
+              <ol className="source-footnotes">
+                <li id="sin-source-1">
+                  <a
+                    href="https://www.canada.ca/en/employment-social-development/programs/ei/ei-list/reports/automated-earnings-reporting-system-guide.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    [1] Service Canada: Automated Earnings Reporting System guide
+                  </a>
+                </li>
+                <li id="sin-source-2">
+                  <a
+                    href="https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-businesses/business-account/help-page-download-rejected-tfsa-individual-records.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    [2] Canada Revenue Agency: Modulus 10 SIN verification
+                  </a>
+                </li>
+                <li id="sin-source-3">
+                  <a
+                    href="https://www.canada.ca/en/employment-social-development/services/sin/temporary-residents.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    [3] Service Canada: SINs for temporary residents
+                  </a>
+                </li>
+                <li id="sin-source-4">
+                  <a
+                    href="https://laws-lois.justice.gc.ca/eng/regulations/SOR-2013-82/page-1.html"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    [4] Social Insurance Number Regulations, sections 8 to 10
+                  </a>
+                </li>
+              </ol>
+            </section>
+          )}
         </article>
       </main>
     </div>

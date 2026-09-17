@@ -243,6 +243,22 @@ select {
   font-size: 17px;
   line-height: 1.65;
 }
+.sin-generator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px 24px;
+  align-items: center;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ui-muted) 32%, var(--ui-background));
+}
+.sin-generator h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
 .tabs {
   display: flex;
   gap: 24px;
@@ -471,6 +487,49 @@ select {
   color: var(--ui-muted-foreground);
   font-size: 14px;
 }
+.sin-notes {
+  margin-top: 58px;
+  padding-top: 32px;
+  border-top: 1px solid var(--ui-border);
+}
+.sin-notes h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.sin-notes > ul {
+  margin: 18px 0;
+  padding-left: 22px;
+  color: var(--ui-foreground);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.sin-notes > ul li + li {
+  margin-top: 7px;
+}
+.sin-notes sup a,
+.source-footnotes a {
+  color: var(--ui-foreground);
+  text-decoration-color: var(--ui-muted-foreground);
+  text-underline-offset: 3px;
+}
+.validation-caveat {
+  padding: 13px 15px;
+  border-left: 3px solid var(--ui-input);
+  color: var(--ui-muted-foreground);
+  background: color-mix(in oklab, var(--ui-muted) 42%, var(--ui-background));
+  font-size: 13px;
+  line-height: 1.55;
+}
+.source-footnotes {
+  margin: 22px 0 0;
+  padding-left: 0;
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+  list-style: none;
+  line-height: 1.7;
+}
 
 @media (max-width: 760px) {
   .mobile-menu-button {
@@ -499,6 +558,12 @@ select {
   .component-page {
     width: min(100% - 32px, 920px);
     padding-top: 44px;
+  }
+  .sin-generator {
+    grid-template-columns: 1fr;
+  }
+  .sin-generator button {
+    width: 100%;
   }
   .playground {
     grid-template-columns: 1fr;
