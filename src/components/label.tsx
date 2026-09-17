@@ -8,7 +8,7 @@ function Label({ className, ...props }: Props) {
     <label
       data-slot="label"
       className={cn(
-        "flex w-fit items-center gap-1.5 text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        "flex w-fit items-center gap-1.5 text-sm leading-none font-medium peer-disabled:opacity-50",
         className,
       )}
       {...props}

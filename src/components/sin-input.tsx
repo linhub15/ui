@@ -1,4 +1,4 @@
-import { IconAlertCircle, IconCircleCheck } from "@tabler/icons-react";
+import { IconAlertCircle, IconCircleCheck, IconEye, IconEyeOff } from "@tabler/icons-react";
 import { cn } from "cn";
 import { useId, useState } from "react";
 import type * as React from "react";
@@ -54,6 +54,7 @@ function SinInput({
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(() => formatSin(String(defaultValue ?? "")));
   const [touched, setTouched] = useState(false);
+  const [visible, setVisible] = useState(false);
   const displayValue = formatSin(String(isControlled ? value : internalValue));
   const digits = getDigits(displayValue);
   const complete = digits.length === 9;
@@ -84,11 +85,21 @@ function SinInput({
         )}
       </label>
       <div className="relative">
+        <button
+          type="button"
+          className="absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center rounded-l-(--ui-radius) text-ui-muted-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 focus-visible:outline-none focus-visible:ring-inset enabled:hover:text-ui-foreground disabled:opacity-50"
+          aria-label={visible ? "Hide SIN" : "Show SIN"}
+          aria-pressed={visible}
+          disabled={disabled}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+        </button>
         <input
           {...props}
           id={id}
           name={name}
-          type="text"
+          type={visible ? "text" : "password"}
           inputMode="numeric"
           pattern="[0-9 ]*"
           autoComplete="off"
@@ -101,7 +112,7 @@ function SinInput({
             [ariaDescribedBy, showStatus ? messageId : undefined].filter(Boolean).join(" ") ||
             undefined
           }
-          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background px-3 py-2 pr-10 text-sm tracking-[0.12em] text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none placeholder:tracking-normal placeholder:text-ui-muted-foreground focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
+          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background py-2 pr-10 pl-10 text-sm tracking-[0.12em] text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none placeholder:tracking-normal placeholder:text-ui-muted-foreground focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
           placeholder="123 456 789"
           onChange={handleChange}
           onBlur={(event) => {
