@@ -15,10 +15,6 @@ function getDigits(value: string) {
   return value.replace(/\D/g, "").slice(0, 9);
 }
 
-function formatSin(value: string) {
-  return getDigits(value).replace(/(\d{3})(?=\d)/g, "$1 ");
-}
-
 function isValidSin(value: string) {
   const digits = getDigits(value);
 
@@ -52,25 +48,24 @@ function SinInput({
   const id = providedId ?? generatedId;
   const messageId = `${id}-message`;
   const isControlled = value !== undefined;
-  const [internalValue, setInternalValue] = useState(() => formatSin(String(defaultValue ?? "")));
+  const [internalValue, setInternalValue] = useState(() => getDigits(String(defaultValue ?? "")));
   const [touched, setTouched] = useState(false);
   const [visible, setVisible] = useState(false);
-  const displayValue = formatSin(String(isControlled ? value : internalValue));
-  const digits = getDigits(displayValue);
+  const digits = getDigits(String(isControlled ? value : internalValue));
   const complete = digits.length === 9;
   const valid = complete && isValidSin(digits);
   const showStatus = touched || complete;
   const invalid = showStatus && !valid;
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const formatted = formatSin(event.currentTarget.value);
-    if (!isControlled) setInternalValue(formatted);
+    const nextValue = getDigits(event.currentTarget.value);
+    if (!isControlled) setInternalValue(nextValue);
 
-    event.currentTarget.value = formatted;
+    event.currentTarget.value = nextValue;
     onChange?.(event);
 
-    if (getDigits(formatted).length === 9) {
-      onValidityChange?.(isValidSin(formatted));
+    if (nextValue.length === 9) {
+      onValidityChange?.(isValidSin(nextValue));
     }
   }
 
@@ -101,19 +96,19 @@ function SinInput({
           name={name}
           type={visible ? "text" : "password"}
           inputMode="numeric"
-          pattern="[0-9 ]*"
+          pattern="[0-9]*"
           autoComplete="off"
-          maxLength={11}
+          maxLength={9}
           disabled={disabled}
           required={required}
-          value={displayValue}
+          value={digits}
           aria-invalid={invalid || undefined}
           aria-describedby={
             [ariaDescribedBy, showStatus ? messageId : undefined].filter(Boolean).join(" ") ||
             undefined
           }
-          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background py-2 pr-10 pl-10 text-sm tracking-[0.12em] text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none placeholder:tracking-normal placeholder:text-ui-muted-foreground focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
-          placeholder="123 456 789"
+          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background py-2 pr-10 pl-10 text-sm text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-ui-muted-foreground focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
+          placeholder="123456789"
           onChange={handleChange}
           onBlur={(event) => {
             setTouched(true);

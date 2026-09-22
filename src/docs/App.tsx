@@ -20,15 +20,44 @@ import { Button } from "../components/button";
 import { FormField } from "../components/form-field";
 import { Label } from "../components/label";
 import { Link } from "../components/link";
+import { countries, PhoneInput } from "../components/phone-input";
+import type { CountryCode } from "../components/phone-input";
 import { SinInput } from "../components/sin-input";
 import { TextInput } from "../components/text-input";
 
-type ComponentName = "button" | "form-field" | "label" | "link" | "sin-input" | "text-input";
+type ComponentName =
+  | "button"
+  | "form-field"
+  | "label"
+  | "link"
+  | "phone-input"
+  | "sin-input"
+  | "text-input";
+type TagId = "form-control";
 type TabName = "preview" | "code";
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "sm" | "md" | "lg" | "icon";
 
-const components: { id: ComponentName; label: string; description: string }[] = [
+type ComponentTag = {
+  id: TagId;
+  label: string;
+};
+
+type ComponentDefinition = {
+  id: ComponentName;
+  label: string;
+  description: string;
+  tags?: TagId[];
+};
+
+const componentTags: Record<TagId, ComponentTag> = {
+  "form-control": {
+    id: "form-control",
+    label: "Form Control",
+  },
+};
+
+const components: ComponentDefinition[] = [
   {
     id: "button",
     label: "Button",
@@ -53,12 +82,21 @@ const components: { id: ComponentName; label: string; description: string }[] = 
     id: "text-input",
     label: "Text Input",
     description: "A field that lets someone enter and edit a single line of text.",
+    tags: ["form-control"],
+  },
+  {
+    id: "phone-input",
+    label: "Phone Input",
+    description:
+      "A phone number field with automatic spacing, optional country selection, and an unformatted stored value.",
+    tags: ["form-control"],
   },
   {
     id: "sin-input",
     label: "SIN Input",
     description:
       "A privacy-conscious Canadian Social Insurance Number field with numeric entry, formatting, and automatic checksum validation.",
+    tags: ["form-control"],
   },
 ];
 
@@ -174,15 +212,23 @@ export function App() {
   const [sinRequired, setSinRequired] = useState(true);
   const [sinDisabled, setSinDisabled] = useState(false);
   const [sinValue, setSinValue] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState(true);
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>("CA");
+  const [phoneRequired, setPhoneRequired] = useState(false);
+  const [phoneDisabled, setPhoneDisabled] = useState(false);
+  const [phoneValue, setPhoneValue] = useState("");
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
   const active = components.find((item) => item.id === component) ?? components[0]!;
-  const filteredComponents = components.filter((item) =>
-    item.label.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filteredComponents = components.filter((item) => {
+    const searchValue = search.trim().toLowerCase();
+    const tagLabels = item.tags?.map((tagId) => componentTags[tagId].label) ?? [];
+
+    return [item.label, ...tagLabels].some((value) => value.toLowerCase().includes(searchValue));
+  });
 
   const code = useMemo(() => {
     if (component === "button") {
@@ -213,6 +259,10 @@ export function App() {
       return `import { SinInput } from "@/components/ui/sin-input";\n\n<SinInput${sinRequired ? " required" : ""}${sinDisabled ? " disabled" : ""} />`;
     }
 
+    if (component === "phone-input") {
+      return `import { PhoneInput } from "@/components/ui/phone-input";\n\n<PhoneInput${phoneCountryCode ? " countryCode" : ""}${phoneRequired ? " required" : ""}${phoneDisabled ? " disabled" : ""} value={phone} onValueChange={setPhone} />`;
+    }
+
     return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    placeholder="${inputPlaceholder}"${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? "\n    data-invalid\n    aria-invalid" : ""}\n  />\n</FormField>`;
   }, [
     buttonDisabled,
@@ -230,6 +280,9 @@ export function App() {
     labelText,
     linkExternal,
     linkVariant,
+    phoneCountryCode,
+    phoneDisabled,
+    phoneRequired,
     sinDisabled,
     sinRequired,
   ]);
@@ -311,6 +364,21 @@ export function App() {
           disabled={sinDisabled}
           value={sinValue}
           onChange={(event) => setSinValue(event.currentTarget.value)}
+        />
+      );
+    }
+
+    if (component === "phone-input") {
+      return (
+        <PhoneInput
+          className="input-example"
+          country={phoneCountry}
+          countryCode={phoneCountryCode}
+          required={phoneRequired}
+          disabled={phoneDisabled}
+          value={phoneValue}
+          onCountryChange={setPhoneCountry}
+          onValueChange={setPhoneValue}
         />
       );
     }
@@ -401,6 +469,34 @@ export function App() {
         <>
           <SwitchField label="Required" checked={sinRequired} onChange={setSinRequired} />
           <SwitchField label="Disabled" checked={sinDisabled} onChange={setSinDisabled} />
+        </>
+      );
+    }
+
+    if (component === "phone-input") {
+      return (
+        <>
+          <SwitchField
+            label="Country code"
+            checked={phoneCountryCode}
+            onChange={(enabled) => {
+              setPhoneCountryCode(enabled);
+              setPhoneValue((current) => {
+                const digits = current.replace(/\D/g, "");
+                const selectedCountry = countries.find((item) => item.code === phoneCountry)!;
+                const dialDigits = selectedCountry.dialCode.replace(/\D/g, "");
+                const nationalNumber =
+                  current.startsWith("+") && digits.startsWith(dialDigits)
+                    ? digits.slice(dialDigits.length)
+                    : digits;
+                return enabled && nationalNumber
+                  ? `${selectedCountry.dialCode}${nationalNumber}`
+                  : nationalNumber;
+              });
+            }}
+          />
+          <SwitchField label="Required" checked={phoneRequired} onChange={setPhoneRequired} />
+          <SwitchField label="Disabled" checked={phoneDisabled} onChange={setPhoneDisabled} />
         </>
       );
     }
@@ -499,6 +595,19 @@ export function App() {
             <p className="eyebrow">Component</p>
             <h1>{active.label}</h1>
             <p>{active.description}</p>
+            {active.tags && active.tags.length > 0 && (
+              <ul className="component-tags" aria-label="Component tags">
+                {active.tags.map((tagId) => {
+                  const tag = componentTags[tagId];
+
+                  return (
+                    <li key={tag.id} data-tag-id={tag.id}>
+                      {tag.label}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
           {component === "sin-input" && (
@@ -536,7 +645,15 @@ export function App() {
 
           {tab === "preview" ? (
             <section className="playground" aria-label={`${active.label} playground`}>
-              <div className="preview-stage">{renderPreview()}</div>
+              <div className="preview-stage">
+                {renderPreview()}
+                {component === "phone-input" && (
+                  <footer className="preview-value-footer">
+                    <span>Stored value</span>
+                    <code>{phoneValue || '""'}</code>
+                  </footer>
+                )}
+              </div>
               <aside className="props-panel">
                 <div className="props-heading">
                   <div>

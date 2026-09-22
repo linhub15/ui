@@ -243,6 +243,24 @@ select {
   font-size: 17px;
   line-height: 1.65;
 }
+.component-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.component-tags li {
+  padding: 5px 9px;
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  color: var(--ui-muted-foreground);
+  background: color-mix(in oklab, var(--ui-muted) 42%, var(--ui-background));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
 .sin-generator {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -298,6 +316,7 @@ select {
     0 8px 30px rgb(0 0 0 / 0.035);
 }
 .preview-stage {
+  position: relative;
   display: grid;
   min-width: 0;
   place-items: center;
@@ -305,6 +324,28 @@ select {
   background-color: var(--ui-background);
   background-image: radial-gradient(circle, var(--ui-border) 1px, transparent 1px);
   background-size: 19px 19px;
+}
+.preview-value-footer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 13px 18px;
+  border-top: 1px solid var(--ui-border);
+  background: color-mix(in oklab, var(--ui-muted) 45%, var(--ui-background));
+  color: var(--ui-muted-foreground);
+  font-size: 12px;
+}
+.preview-value-footer code {
+  overflow: hidden;
+  color: var(--ui-foreground);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .props-panel {
   border-left: 1px solid var(--ui-border);
