@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 
+import { BirthdateInput } from "../components/birthdate-input";
 import { Button } from "../components/button";
 import { FormField } from "../components/form-field";
 import { Label } from "../components/label";
@@ -26,6 +27,7 @@ import { SinInput } from "../components/sin-input";
 import { TextInput } from "../components/text-input";
 
 type ComponentName =
+  | "birthdate-input"
   | "button"
   | "form-field"
   | "label"
@@ -58,6 +60,13 @@ const componentTags: Record<TagId, ComponentTag> = {
 };
 
 const components: ComponentDefinition[] = [
+  {
+    id: "birthdate-input",
+    label: "Birthdate Input",
+    description:
+      "A controlled birthdate field with an ISO date value, ages 0 to 130, and a read-only age on the right.",
+    tags: ["form-control"],
+  },
   {
     id: "button",
     label: "Button",
@@ -217,6 +226,10 @@ export function App() {
   const [phoneRequired, setPhoneRequired] = useState(false);
   const [phoneDisabled, setPhoneDisabled] = useState(false);
   const [phoneValue, setPhoneValue] = useState("");
+  const [birthdateValue, setBirthdateValue] = useState("");
+  const [birthdateRequired, setBirthdateRequired] = useState(false);
+  const [birthdateDisabled, setBirthdateDisabled] = useState(false);
+  const [birthdateErrorMessage, setBirthdateErrorMessage] = useState("");
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -231,6 +244,10 @@ export function App() {
   });
 
   const code = useMemo(() => {
+    if (component === "birthdate-input") {
+      return `import { useState } from "react";\nimport { BirthdateInput } from "@/components/ui/birthdate-input";\n\nconst [birthdate, setBirthdate] = useState("");\n\n<BirthdateInput${birthdateRequired ? " required" : ""}${birthdateDisabled ? " disabled" : ""}\n  value={birthdate}\n  onValueChange={setBirthdate}${birthdateErrorMessage ? `\n  errorMessage={${JSON.stringify(birthdateErrorMessage)}}` : ""}\n/>`;
+    }
+
     if (component === "button") {
       const props = [
         buttonVariant !== "primary" ? `variant="${buttonVariant}"` : "",
@@ -265,6 +282,9 @@ export function App() {
 
     return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    placeholder="${inputPlaceholder}"${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? "\n    data-invalid\n    aria-invalid" : ""}\n  />\n</FormField>`;
   }, [
+    birthdateDisabled,
+    birthdateErrorMessage,
+    birthdateRequired,
     buttonDisabled,
     buttonIcon,
     buttonPending,
@@ -295,6 +315,19 @@ export function App() {
   }
 
   function renderPreview() {
+    if (component === "birthdate-input") {
+      return (
+        <BirthdateInput
+          className="input-example"
+          value={birthdateValue}
+          onValueChange={setBirthdateValue}
+          required={birthdateRequired}
+          disabled={birthdateDisabled}
+          errorMessage={birthdateErrorMessage}
+        />
+      );
+    }
+
     if (component === "button") {
       return (
         <Button
@@ -399,6 +432,31 @@ export function App() {
   }
 
   function renderControls() {
+    if (component === "birthdate-input") {
+      return (
+        <>
+          <SwitchField
+            label="Required"
+            checked={birthdateRequired}
+            onChange={setBirthdateRequired}
+          />
+          <SwitchField
+            label="Disabled"
+            checked={birthdateDisabled}
+            onChange={setBirthdateDisabled}
+          />
+          <label className="control-field">
+            <span>Error message</span>
+            <input
+              value={birthdateErrorMessage}
+              placeholder="Enter a custom error"
+              onChange={(event) => setBirthdateErrorMessage(event.target.value)}
+            />
+          </label>
+        </>
+      );
+    }
+
     if (component === "button") {
       return (
         <>
@@ -647,10 +705,12 @@ export function App() {
             <section className="playground" aria-label={`${active.label} playground`}>
               <div className="preview-stage">
                 {renderPreview()}
-                {component === "phone-input" && (
+                {(component === "phone-input" || component === "birthdate-input") && (
                   <footer className="preview-value-footer">
                     <span>Stored value</span>
-                    <code>{phoneValue || '""'}</code>
+                    <code>
+                      {(component === "birthdate-input" ? birthdateValue : phoneValue) || '""'}
+                    </code>
                   </footer>
                 )}
               </div>
@@ -671,6 +731,21 @@ export function App() {
           <section className="usage-section">
             <h2>Usage</h2>
             <p>Copy the source into your app, then import it from your local component path.</p>
+            {component === "birthdate-input" && (
+              <p>
+                Pass errorMessage to show an external validation error or override the built-in
+                message. Clear it to return to built-in validation. This does not change the stored
+                date.
+              </p>
+            )}
+            {component === "birthdate-input" && (
+              <p>
+                Also copy birthdate-input.utils.ts alongside the component. The controlled value is
+                YYYY-MM-DD or an empty string. Invalid edits clear the stored value and remain
+                visible for correction with an error. Dates use the local calendar. February 29
+                birthdays advance on March 1 in non-leap years.
+              </p>
+            )}
             <CodeBlock code={code} />
           </section>
 
