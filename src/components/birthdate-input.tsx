@@ -89,7 +89,7 @@ function BirthdateInput({
               .filter(Boolean)
               .join(" ") || undefined
           }
-          className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-ui-foreground tabular-nums outline-none disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-base font-normal text-ui-foreground tabular-nums outline-none disabled:cursor-not-allowed"
           onChange={(event) => {
             const input = event.currentTarget;
             const nextValue = input.value;

@@ -12,6 +12,9 @@
     "lint": "oxlint .",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@js-temporal/polyfill": "^0.5.1"
+  },
   "devDependencies": {
     "@base-ui/react": "^1.8.0",
     "@tabler/icons-react": "^3.46.0",

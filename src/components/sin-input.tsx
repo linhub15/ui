@@ -107,7 +107,7 @@ function SinInput({
             [ariaDescribedBy, showStatus ? messageId : undefined].filter(Boolean).join(" ") ||
             undefined
           }
-          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background py-2 pr-10 pl-10 text-sm text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none placeholder:text-ui-muted-foreground focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
+          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background py-2 pr-10 pl-10 text-base font-normal text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
           placeholder="123456789"
           onChange={handleChange}
           onBlur={(event) => {

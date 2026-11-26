@@ -1,3 +1,4 @@
+import type { Temporal } from "@js-temporal/polyfill";
 import {
   IconBrandGithub,
   IconCheck,
@@ -18,6 +19,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { BirthdateInput } from "../components/birthdate-input";
 import { Button } from "../components/button";
+import { DateInput } from "../components/date-input";
 import { FormField } from "../components/form-field";
 import { Label } from "../components/label";
 import { Link } from "../components/link";
@@ -29,6 +31,7 @@ import { TextInput } from "../components/text-input";
 type ComponentName =
   | "birthdate-input"
   | "button"
+  | "date-input"
   | "form-field"
   | "label"
   | "link"
@@ -71,6 +74,12 @@ const components: ComponentDefinition[] = [
     id: "button",
     label: "Button",
     description: "Displays a button or an element that looks and behaves like one.",
+  },
+  {
+    id: "date-input",
+    label: "Date Input",
+    description: "Year, month, and day fields with month search and a Temporal value.",
+    tags: ["form-control"],
   },
   {
     id: "form-field",
@@ -199,7 +208,11 @@ function CodeBlock({ code }: { code: string }) {
 }
 
 export function App() {
-  const [component, setComponent] = useState<ComponentName>("button");
+  const [component, setComponent] = useState<ComponentName>(() => {
+    const hash = window.location.hash;
+    if (hash === "#date-picker") return "date-input";
+    return components.find(({ id }) => `#${id}` === hash)?.id ?? "button";
+  });
   const [tab, setTab] = useState<TabName>("preview");
   const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -230,6 +243,11 @@ export function App() {
   const [birthdateRequired, setBirthdateRequired] = useState(false);
   const [birthdateDisabled, setBirthdateDisabled] = useState(false);
   const [birthdateErrorMessage, setBirthdateErrorMessage] = useState("");
+  const [dateValue, setDateValue] = useState<Temporal.PlainDate | null>(null);
+  const [dateError, setDateError] = useState<string | null>(null);
+  const [dateRequired, setDateRequired] = useState(false);
+  const [dateDisabled, setDateDisabled] = useState(false);
+  const [dateBirthdayAutofill, setDateBirthdayAutofill] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -244,6 +262,10 @@ export function App() {
   });
 
   const code = useMemo(() => {
+    if (component === "date-input") {
+      return `import type { Temporal } from "@js-temporal/polyfill";\nimport { useState } from "react";\nimport { DateInput } from "@/components/ui/date-input";\nimport { FormField } from "@/components/ui/form-field";\n\nconst [date, setDate] = useState<Temporal.PlainDate | null>(null);\nconst [dateError, setDateError] = useState<string | null>(null);\n\n<FormField as="fieldset" label="Date" description="Year / Month / Day" error={dateError}${dateRequired ? " required" : ""}>\n  <DateInput${dateRequired ? " required" : ""}${dateDisabled ? " disabled" : ""}${dateBirthdayAutofill ? ' autoComplete="bday"' : ""}\n    value={date}\n    onValueChange={setDate}\n    onValidationChange={setDateError}\n  />\n</FormField>`;
+    }
+
     if (component === "birthdate-input") {
       return `import { useState } from "react";\nimport { BirthdateInput } from "@/components/ui/birthdate-input";\n\nconst [birthdate, setBirthdate] = useState("");\n\n<BirthdateInput${birthdateRequired ? " required" : ""}${birthdateDisabled ? " disabled" : ""}\n  value={birthdate}\n  onValueChange={setBirthdate}${birthdateErrorMessage ? `\n  errorMessage={${JSON.stringify(birthdateErrorMessage)}}` : ""}\n/>`;
     }
@@ -291,6 +313,9 @@ export function App() {
     buttonSize,
     buttonVariant,
     component,
+    dateBirthdayAutofill,
+    dateDisabled,
+    dateRequired,
     inputDisabled,
     inputInvalid,
     inputPlaceholder,
@@ -315,6 +340,28 @@ export function App() {
   }
 
   function renderPreview() {
+    if (component === "date-input") {
+      return (
+        <FormField
+          as="fieldset"
+          className="w-fit max-w-full"
+          label="Date"
+          description="Year / Month / Day"
+          error={dateError}
+          required={dateRequired}
+        >
+          <DateInput
+            value={dateValue}
+            onValueChange={setDateValue}
+            onValidationChange={setDateError}
+            required={dateRequired}
+            disabled={dateDisabled}
+            autoComplete={dateBirthdayAutofill ? "bday" : undefined}
+          />
+        </FormField>
+      );
+    }
+
     if (component === "birthdate-input") {
       return (
         <BirthdateInput
@@ -432,6 +479,20 @@ export function App() {
   }
 
   function renderControls() {
+    if (component === "date-input") {
+      return (
+        <>
+          <SwitchField label="Required" checked={dateRequired} onChange={setDateRequired} />
+          <SwitchField label="Disabled" checked={dateDisabled} onChange={setDateDisabled} />
+          <SwitchField
+            label="Birthdate autofill"
+            checked={dateBirthdayAutofill}
+            onChange={setDateBirthdayAutofill}
+          />
+        </>
+      );
+    }
+
     if (component === "birthdate-input") {
       return (
         <>
@@ -705,6 +766,12 @@ export function App() {
             <section className="playground" aria-label={`${active.label} playground`}>
               <div className="preview-stage">
                 {renderPreview()}
+                {component === "date-input" && (
+                  <footer className="preview-value-footer">
+                    <span>Temporal value</span>
+                    <code>{dateValue?.toString() ?? "null"}</code>
+                  </footer>
+                )}
                 {(component === "phone-input" || component === "birthdate-input") && (
                   <footer className="preview-value-footer">
                     <span>Stored value</span>
@@ -731,6 +798,16 @@ export function App() {
           <section className="usage-section">
             <h2>Usage</h2>
             <p>Copy the source into your app, then import it from your local component path.</p>
+            {component === "date-input" && (
+              <p>
+                Copy text-input.tsx alongside date-input.tsx and install @js-temporal/polyfill. Wrap
+                DateInput in a FormField with as="fieldset" to label the three controls as a group.
+                DateInput emits a Temporal.PlainDate for a complete date or null for an incomplete
+                or invalid date. Pass name to submit the date as an ISO string in a form. Search by
+                month name or number, such as Dec or 12. Autofill is off by default. Pass
+                autoComplete="bday" when the picker is used for a birthdate.
+              </p>
+            )}
             {component === "birthdate-input" && (
               <p>
                 Pass errorMessage to show an external validation error or override the built-in

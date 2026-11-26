@@ -3,6 +3,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer base {
+  ::placeholder {
+    color: var(--ui-muted-foreground);
+    opacity: 1;
+  }
+}
+
 @theme inline {
   --color-ui-background: var(--ui-background);
   --color-ui-foreground: var(--ui-foreground);

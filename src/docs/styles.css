@@ -28,7 +28,6 @@ body {
   background: var(--ui-background);
 }
 button,
-input,
 select {
   font: inherit;
 }
@@ -94,7 +93,6 @@ select {
   outline: 0;
   color: var(--ui-foreground);
   background: transparent;
-  font-size: 13px;
 }
 .search-field kbd {
   display: grid;
@@ -390,6 +388,11 @@ select {
   color: var(--ui-foreground);
   background: var(--ui-background);
   font-size: 13px;
+}
+.search-field input,
+.control-field input {
+  font-size: var(--text-base);
+  font-weight: 400;
 }
 .control-field select:focus,
 .control-field input:focus {
