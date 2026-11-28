@@ -139,12 +139,12 @@ function PhoneInput({
           </span>
         )}
       </label>
-      <div className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background text-base font-normal shadow-xs transition-[border-color,box-shadow] focus-within:border-ui-ring focus-within:ring-[3px] focus-within:ring-ui-ring/25 has-disabled:opacity-50">
+      <div className="ui-input-group text-base font-normal">
         {countryCode && (
           <div className="relative w-20 shrink-0 border-r border-ui-input">
             <select
               aria-label="Country code"
-              className="absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none border-0 bg-transparent text-transparent outline-none disabled:cursor-not-allowed [&>option]:text-ui-foreground"
+              className="absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none border-0 bg-transparent text-transparent outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-ring disabled:cursor-not-allowed [&>option]:text-ui-foreground"
               disabled={disabled}
               value={selectedCountry.code}
               onChange={(event) => selectCountry(event.target.value as CountryCode)}
@@ -182,7 +182,7 @@ function PhoneInput({
           disabled={disabled}
           required={required}
           value={nationalNumber}
-          className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-ui-foreground tabular-nums outline-none disabled:cursor-not-allowed"
+          className="ui-input-group-control"
           placeholder={"0".repeat(Math.min(selectedCountry.maxLength, 10))}
           onChange={handleChange}
         />

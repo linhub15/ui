@@ -5,8 +5,7 @@ import type * as React from "react";
 const variants = {
   primary: "bg-ui-primary text-ui-primary-foreground shadow-sm hover:bg-ui-primary/90",
   secondary: "bg-ui-secondary text-ui-secondary-foreground hover:bg-ui-secondary/75",
-  outline:
-    "border border-ui-border bg-ui-background text-ui-foreground shadow-xs hover:bg-ui-muted",
+  outline: "border border-ui-input bg-ui-background text-ui-foreground shadow-xs hover:bg-ui-muted",
   ghost: "text-ui-foreground hover:bg-ui-muted",
   destructive: "bg-ui-destructive text-white shadow-sm hover:bg-ui-destructive/90",
 } as const;
@@ -25,7 +24,7 @@ type ButtonVariantProps = {
 
 function buttonVariants({ variant, size }: ButtonVariantProps = {}) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--ui-radius)] font-medium transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ui-ring/35 disabled:pointer-events-none disabled:opacity-50 data-[pressed]:translate-y-px",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--ui-radius)] font-medium transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ui-ring disabled:pointer-events-none disabled:opacity-50 data-[pressed]:translate-y-px",
     variants[variant ?? "primary"],
     sizes[size ?? "md"],
   );

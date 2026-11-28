@@ -71,7 +71,7 @@ function BirthdateInput({
           </span>
         )}
       </label>
-      <div className="relative flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background text-sm shadow-xs transition-[border-color,box-shadow] focus-within:border-ui-ring focus-within:ring-[3px] focus-within:ring-ui-ring/25 has-disabled:opacity-50 has-aria-invalid:border-ui-destructive has-aria-invalid:ring-[3px] has-aria-invalid:ring-ui-destructive/20">
+      <div className="ui-input-group relative text-sm has-aria-invalid:border-ui-destructive">
         <input
           {...props}
           id={id}
@@ -89,7 +89,7 @@ function BirthdateInput({
               .filter(Boolean)
               .join(" ") || undefined
           }
-          className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-base font-normal text-ui-foreground tabular-nums outline-none disabled:cursor-not-allowed"
+          className="ui-input-group-control"
           onChange={(event) => {
             const input = event.currentTarget;
             const nextValue = input.value;

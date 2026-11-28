@@ -10,6 +10,65 @@
   }
 }
 
+@layer components {
+  .ui-input,
+  .ui-input-group,
+  .ui-textarea-field {
+    @apply rounded-(--ui-radius) border border-ui-input bg-ui-background shadow-xs transition-[border-color,box-shadow];
+  }
+
+  .ui-input,
+  .ui-input-group {
+    @apply flex h-10 w-full;
+  }
+
+  .ui-textarea-field {
+    @apply grid w-full max-w-full min-w-0 justify-self-start overflow-hidden;
+  }
+
+  .ui-textarea-field:has(> textarea[cols]) {
+    width: fit-content;
+  }
+
+  .ui-textarea {
+    @apply block w-full resize-none overflow-auto rounded-[inherit] bg-transparent;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-input) transparent;
+  }
+
+  .ui-textarea-count {
+    @apply px-3 pb-1 text-right font-sans text-xs text-ui-muted-foreground tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-input,
+  .ui-input-group-control,
+  .ui-textarea {
+    @apply min-w-0 px-3 py-2 text-base font-normal text-ui-foreground outline-none;
+  }
+
+  .ui-input-group-control {
+    @apply flex-1 border-0 bg-transparent tabular-nums disabled:cursor-not-allowed;
+  }
+
+  .ui-input:focus-visible,
+  .ui-textarea-field:has(> textarea:focus-visible),
+  .ui-input-group:focus-within {
+    @apply border-ui-ring ring-[3px] ring-ui-ring;
+  }
+
+  .ui-input:disabled,
+  .ui-textarea-field:has(> textarea:disabled),
+  .ui-input-group:has(:disabled) {
+    @apply opacity-50;
+  }
+
+  .ui-input:is([data-invalid], [aria-invalid="true"]),
+  .ui-textarea-field:has(> textarea:is([data-invalid], [aria-invalid="true"])) {
+    @apply border-ui-destructive;
+  }
+}
+
 @theme inline {
   --color-ui-background: var(--ui-background);
   --color-ui-foreground: var(--ui-foreground);
@@ -35,7 +94,7 @@
   --ui-muted: oklch(0.97 0 0);
   --ui-muted-foreground: oklch(0.556 0 0);
   --ui-border: oklch(0.922 0 0);
-  --ui-input: oklch(0.87 0 0);
+  --ui-input: oklch(0.64 0 0);
   --ui-ring: oklch(0.55 0 0);
   --ui-destructive: oklch(0.577 0.245 27.325);
   --ui-radius: 0.625rem;
@@ -51,7 +110,7 @@
   --ui-muted: oklch(0.269 0 0);
   --ui-muted-foreground: oklch(0.708 0 0);
   --ui-border: oklch(1 0 0 / 12%);
-  --ui-input: oklch(1 0 0 / 18%);
+  --ui-input: oklch(0.54 0 0);
   --ui-ring: oklch(0.7 0 0);
   --ui-destructive: oklch(0.704 0.191 22.216);
 }

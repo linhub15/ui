@@ -1,6 +1,6 @@
 import { IconAlertCircle, IconCircleCheck, IconEye, IconEyeOff } from "@tabler/icons-react";
 import { cn } from "cn";
-import { useId, useState } from "react";
+import { useId, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import type * as React from "react";
 
 type SinInputProps = Omit<
@@ -39,7 +39,9 @@ function SinInput({
   name = "sin",
   onBlur,
   onChange,
+  onInvalid,
   onValidityChange,
+  ref,
   required,
   value,
   ...props
@@ -47,15 +49,26 @@ function SinInput({
   const generatedId = useId();
   const id = providedId ?? generatedId;
   const messageId = `${id}-message`;
+  const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => inputRef.current!, []);
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(() => getDigits(String(defaultValue ?? "")));
   const [touched, setTouched] = useState(false);
   const [visible, setVisible] = useState(false);
   const digits = getDigits(String(isControlled ? value : internalValue));
   const complete = digits.length === 9;
-  const valid = complete && isValidSin(digits);
-  const showStatus = touched || complete;
+  const valid = isValidSin(digits);
+  const validationMessage = complete
+    ? "Enter a SIN with a valid checksum."
+    : "A SIN must contain exactly 9 digits.";
+  const hasValue = digits.length > 0;
+  const showStatus = complete || (touched && (required || hasValue));
   const invalid = showStatus && !valid;
+  const nativeError = hasValue && !valid ? validationMessage : "";
+
+  useLayoutEffect(() => {
+    inputRef.current?.setCustomValidity(nativeError);
+  }, [nativeError]);
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const nextValue = getDigits(event.currentTarget.value);
@@ -82,7 +95,7 @@ function SinInput({
       <div className="relative">
         <button
           type="button"
-          className="absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center rounded-l-(--ui-radius) text-ui-muted-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 focus-visible:outline-none focus-visible:ring-inset enabled:hover:text-ui-foreground disabled:opacity-50"
+          className="absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center rounded-l-(--ui-radius) text-ui-muted-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ui-ring focus-visible:outline-none focus-visible:ring-inset enabled:hover:text-ui-foreground disabled:opacity-50"
           aria-label={visible ? "Hide SIN" : "Show SIN"}
           aria-pressed={visible}
           disabled={disabled}
@@ -102,18 +115,23 @@ function SinInput({
           disabled={disabled}
           required={required}
           value={digits}
+          ref={inputRef}
           aria-invalid={invalid || undefined}
           aria-describedby={
             [ariaDescribedBy, showStatus ? messageId : undefined].filter(Boolean).join(" ") ||
             undefined
           }
-          className="flex h-10 w-full rounded-(--ui-radius) border border-ui-input bg-ui-background py-2 pr-10 pl-10 text-base font-normal text-ui-foreground tabular-nums shadow-xs transition-[border-color,box-shadow] outline-none focus-visible:border-ui-ring focus-visible:ring-[3px] focus-visible:ring-ui-ring/25 disabled:opacity-50 aria-invalid:border-ui-destructive aria-invalid:ring-[3px] aria-invalid:ring-ui-destructive/20"
+          className="ui-input px-10 tabular-nums"
           placeholder="123456789"
           onChange={handleChange}
           onBlur={(event) => {
             setTouched(true);
-            onValidityChange?.(isValidSin(event.currentTarget.value));
+            onValidityChange?.(event.currentTarget.validity.valid);
             onBlur?.(event);
+          }}
+          onInvalid={(event) => {
+            setTouched(true);
+            onInvalid?.(event);
           }}
         />
         {showStatus && (
@@ -134,11 +152,7 @@ function SinInput({
           className={cn("m-0 text-xs", valid ? "text-emerald-700" : "text-ui-destructive")}
           role={invalid ? "alert" : "status"}
         >
-          {valid
-            ? "Checksum valid"
-            : complete
-              ? "Enter a SIN with a valid checksum."
-              : "A SIN must contain exactly 9 digits."}
+          {valid ? "Checksum valid" : validationMessage}
         </p>
       )}
     </div>

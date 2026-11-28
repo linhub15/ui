@@ -9,6 +9,7 @@ type Props =
       label: React.ReactNode;
       description?: string;
       error?: string | null;
+      errorId?: string;
       required?: boolean;
     });
 
@@ -22,12 +23,13 @@ function FormField(props: Props) {
       className,
       description,
       error,
+      errorId: providedErrorId,
       label,
       required,
       ...fieldsetProps
     } = props;
     const descriptionId = description ? `${id}-description` : undefined;
-    const errorId = error ? `${id}-error` : undefined;
+    const errorId = error ? (providedErrorId ?? `${id}-error`) : undefined;
 
     return (
       <fieldset

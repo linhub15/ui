@@ -12,7 +12,7 @@ type LinkVariantProps = {
 
 function linkVariants({ variant }: LinkVariantProps = {}) {
   return cn(
-    "inline-flex items-center gap-1 rounded-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ui-ring/35",
+    "inline-flex items-center gap-1 rounded-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ui-ring",
     variants[variant ?? "default"],
   );
 }

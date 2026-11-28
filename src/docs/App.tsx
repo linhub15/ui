@@ -1,3 +1,4 @@
+import { Tabs } from "@base-ui/react/tabs";
 import type { Temporal } from "@js-temporal/polyfill";
 import {
   IconBrandGithub,
@@ -15,7 +16,7 @@ import {
   IconSun,
   IconX,
 } from "@tabler/icons-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { BirthdateInput } from "../components/birthdate-input";
 import { Button } from "../components/button";
@@ -27,6 +28,7 @@ import { countries, PhoneInput } from "../components/phone-input";
 import type { CountryCode } from "../components/phone-input";
 import { SinInput } from "../components/sin-input";
 import { TextInput } from "../components/text-input";
+import { Textarea } from "../components/textarea";
 
 type ComponentName =
   | "birthdate-input"
@@ -37,7 +39,8 @@ type ComponentName =
   | "link"
   | "phone-input"
   | "sin-input"
-  | "text-input";
+  | "text-input"
+  | "textarea";
 type TagId = "form-control";
 type TabName = "preview" | "code";
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
@@ -100,6 +103,12 @@ const components: ComponentDefinition[] = [
     id: "text-input",
     label: "Text Input",
     description: "A field that lets someone enter and edit a single line of text.",
+    tags: ["form-control"],
+  },
+  {
+    id: "textarea",
+    label: "Textarea",
+    description: "A multiline text field with a configurable height and optional character limit.",
     tags: ["form-control"],
   },
   {
@@ -216,6 +225,7 @@ export function App() {
   const [tab, setTab] = useState<TabName>("preview");
   const [dark, setDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [buttonVariant, setButtonVariant] = useState<ButtonVariant>("primary");
   const [buttonSize, setButtonSize] = useState<ButtonSize>("md");
@@ -227,6 +237,9 @@ export function App() {
   const [inputPlaceholder, setInputPlaceholder] = useState("Email address");
   const [inputDisabled, setInputDisabled] = useState(false);
   const [inputInvalid, setInputInvalid] = useState(false);
+  const [textareaMaxLength, setTextareaMaxLength] = useState<number | undefined>(500);
+  const [textareaRequired, setTextareaRequired] = useState(false);
+  const [textareaRows, setTextareaRows] = useState<number | undefined>(4);
   const [labelText, setLabelText] = useState("Email address");
   const [labelRequired, setLabelRequired] = useState(false);
   const [fieldDescription, setFieldDescription] = useState(true);
@@ -245,6 +258,7 @@ export function App() {
   const [birthdateErrorMessage, setBirthdateErrorMessage] = useState("");
   const [dateValue, setDateValue] = useState<Temporal.PlainDate | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
+  const dateErrorId = useId();
   const [dateRequired, setDateRequired] = useState(false);
   const [dateDisabled, setDateDisabled] = useState(false);
   const [dateBirthdayAutofill, setDateBirthdayAutofill] = useState(false);
@@ -262,8 +276,17 @@ export function App() {
   });
 
   const code = useMemo(() => {
+    if (component === "textarea") {
+      const maxLength = textareaMaxLength === undefined ? "" : ` maxLength={${textareaMaxLength}}`;
+      const rows = textareaRows === undefined ? "" : ` rows={${textareaRows}}`;
+      const requiredMark = textareaRequired
+        ? ' <span className="text-ui-destructive" aria-hidden="true">*</span>'
+        : "";
+      return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { Textarea } from "@/components/ui/textarea";\n\n<FormField>\n  <Label htmlFor="notes">Notes${requiredMark}</Label>\n  <Textarea id="notes" name="notes"${maxLength}${rows}${textareaRequired ? " required" : ""} />\n</FormField>`;
+    }
+
     if (component === "date-input") {
-      return `import type { Temporal } from "@js-temporal/polyfill";\nimport { useState } from "react";\nimport { DateInput } from "@/components/ui/date-input";\nimport { FormField } from "@/components/ui/form-field";\n\nconst [date, setDate] = useState<Temporal.PlainDate | null>(null);\nconst [dateError, setDateError] = useState<string | null>(null);\n\n<FormField as="fieldset" label="Date" description="Year / Month / Day" error={dateError}${dateRequired ? " required" : ""}>\n  <DateInput${dateRequired ? " required" : ""}${dateDisabled ? " disabled" : ""}${dateBirthdayAutofill ? ' autoComplete="bday"' : ""}\n    value={date}\n    onValueChange={setDate}\n    onValidationChange={setDateError}\n  />\n</FormField>`;
+      return `import type { Temporal } from "@js-temporal/polyfill";\nimport { useId, useState } from "react";\nimport { DateInput } from "@/components/ui/date-input";\nimport { FormField } from "@/components/ui/form-field";\n\nconst [date, setDate] = useState<Temporal.PlainDate | null>(null);\nconst [dateError, setDateError] = useState<string | null>(null);\nconst dateErrorId = useId();\n\n<FormField as="fieldset" label="Date" description="Year / Month / Day" error={dateError} errorId={dateErrorId}${dateRequired ? " required" : ""}>\n  <DateInput${dateRequired ? " required" : ""}${dateDisabled ? " disabled" : ""}${dateBirthdayAutofill ? ' autoComplete="bday"' : ""}\n    errorMessageId={dateErrorId}\n    value={date}\n    onValueChange={setDate}\n    onValidationChange={setDateError}\n  />\n</FormField>`;
     }
 
     if (component === "birthdate-input") {
@@ -291,7 +314,10 @@ export function App() {
     }
 
     if (component === "form-field") {
-      return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput id="email"${fieldError ? " data-invalid aria-invalid" : ""} />${fieldDescription ? '\n  <p className="text-sm text-ui-muted-foreground">We’ll never share your email.</p>' : ""}${fieldError ? '\n  <p className="text-sm text-ui-destructive">Enter a valid email address.</p>' : ""}\n</FormField>`;
+      const descriptionIds = [fieldDescription && "email-help", fieldError && "email-error"]
+        .filter(Boolean)
+        .join(" ");
+      return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput id="email" type="email" autoComplete="email"${fieldError ? " data-invalid aria-invalid" : ""}${descriptionIds ? ` aria-describedby="${descriptionIds}"` : ""} />${fieldDescription ? '\n  <p id="email-help" className="text-sm text-ui-muted-foreground">We’ll never share your email.</p>' : ""}${fieldError ? '\n  <p id="email-error" role="alert" className="text-sm text-ui-destructive">Enter a valid email address.</p>' : ""}\n</FormField>`;
     }
 
     if (component === "sin-input") {
@@ -302,7 +328,7 @@ export function App() {
       return `import { PhoneInput } from "@/components/ui/phone-input";\n\n<PhoneInput${phoneCountryCode ? " countryCode" : ""}${phoneRequired ? " required" : ""}${phoneDisabled ? " disabled" : ""} value={phone} onValueChange={setPhone} />`;
     }
 
-    return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    placeholder="${inputPlaceholder}"${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? "\n    data-invalid\n    aria-invalid" : ""}\n  />\n</FormField>`;
+    return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { TextInput } from "@/components/ui/text-input";\n\n<FormField>\n  <Label htmlFor="email">Email</Label>\n  <TextInput\n    id="email"\n    type="email"\n    autoComplete="email"\n    placeholder={${JSON.stringify(inputPlaceholder)}}${inputDisabled ? "\n    disabled" : ""}${inputInvalid ? '\n    data-invalid\n    aria-invalid\n    aria-describedby="email-error"' : ""}\n  />${inputInvalid ? '\n  <p id="email-error" role="alert" className="text-sm text-ui-destructive">Please enter a valid email address.</p>' : ""}\n</FormField>`;
   }, [
     birthdateDisabled,
     birthdateErrorMessage,
@@ -330,16 +356,45 @@ export function App() {
     phoneRequired,
     sinDisabled,
     sinRequired,
+    textareaMaxLength,
+    textareaRequired,
+    textareaRows,
   ]);
+
+  function closeNavigation() {
+    setMenuOpen(false);
+    menuButton.current?.focus();
+  }
 
   function selectComponent(id: ComponentName) {
     setComponent(id);
     setTab("preview");
-    setMenuOpen(false);
+    if (menuOpen) closeNavigation();
     window.history.replaceState(null, "", `#${id}`);
   }
 
   function renderPreview() {
+    if (component === "textarea") {
+      return (
+        <FormField className="input-example">
+          <Label htmlFor="playground-textarea">
+            Notes
+            {textareaRequired && (
+              <span className="text-ui-destructive" aria-hidden="true">
+                *
+              </span>
+            )}
+          </Label>
+          <Textarea
+            id="playground-textarea"
+            maxLength={textareaMaxLength}
+            required={textareaRequired}
+            rows={textareaRows}
+          />
+        </FormField>
+      );
+    }
+
     if (component === "date-input") {
       return (
         <FormField
@@ -348,9 +403,11 @@ export function App() {
           label="Date"
           description="Year / Month / Day"
           error={dateError}
+          errorId={dateErrorId}
           required={dateRequired}
         >
           <DateInput
+            errorMessageId={dateErrorId}
             value={dateValue}
             onValueChange={setDateValue}
             onValidationChange={setDateError}
@@ -427,12 +484,27 @@ export function App() {
           <Label htmlFor="form-field-example">Email</Label>
           <TextInput
             id="form-field-example"
+            type="email"
+            autoComplete="email"
             placeholder="you@example.com"
             data-invalid={fieldError || undefined}
             aria-invalid={fieldError || undefined}
+            aria-describedby={
+              [fieldDescription && "form-field-description", fieldError && "form-field-error"]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
           />
-          {fieldDescription && <p className="field-description">We’ll never share your email.</p>}
-          {fieldError && <p className="field-error">Enter a valid email address.</p>}
+          {fieldDescription && (
+            <p id="form-field-description" className="field-description">
+              We’ll never share your email.
+            </p>
+          )}
+          {fieldError && (
+            <p id="form-field-error" className="field-error" role="alert">
+              Enter a valid email address.
+            </p>
+          )}
         </FormField>
       );
     }
@@ -468,17 +540,61 @@ export function App() {
         <Label htmlFor="playground-input">Email</Label>
         <TextInput
           id="playground-input"
+          type="email"
+          autoComplete="email"
           placeholder={inputPlaceholder}
           disabled={inputDisabled}
           data-invalid={inputInvalid || undefined}
           aria-invalid={inputInvalid || undefined}
+          aria-describedby={inputInvalid ? "playground-input-error" : undefined}
         />
-        {inputInvalid && <p className="field-error">Please enter a valid email address.</p>}
+        {inputInvalid && (
+          <p id="playground-input-error" className="field-error" role="alert">
+            Please enter a valid email address.
+          </p>
+        )}
       </FormField>
     );
   }
 
   function renderControls() {
+    if (component === "textarea") {
+      return (
+        <>
+          <label className="control-field">
+            <span>Max length</span>
+            <input
+              type="number"
+              min={0}
+              value={textareaMaxLength ?? ""}
+              onChange={(event) => {
+                const input = event.currentTarget;
+                if (input.validity.valid) {
+                  setTextareaMaxLength(input.value === "" ? undefined : input.valueAsNumber);
+                }
+              }}
+            />
+          </label>
+          <label className="control-field">
+            <span>Rows</span>
+            <input
+              type="number"
+              min={1}
+              placeholder="4"
+              value={textareaRows ?? ""}
+              onChange={(event) => {
+                const input = event.currentTarget;
+                if (input.validity.valid) {
+                  setTextareaRows(input.value === "" ? undefined : input.valueAsNumber);
+                }
+              }}
+            />
+          </label>
+          <SwitchField label="Required" checked={textareaRequired} onChange={setTextareaRequired} />
+        </>
+      );
+    }
+
     if (component === "date-input") {
       return (
         <>
@@ -638,15 +754,33 @@ export function App() {
   return (
     <div className="docs-app">
       <button
+        ref={menuButton}
         className="mobile-menu-button"
         type="button"
         aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+        aria-controls="catalog-sidebar"
+        aria-expanded={menuOpen}
         onClick={() => setMenuOpen((open) => !open)}
+        onKeyDown={(event) => {
+          if (menuOpen && event.key === "Escape") closeNavigation();
+        }}
       >
         {menuOpen ? <IconX /> : <IconMenu2 />}
       </button>
 
-      <aside className={menuOpen ? "sidebar open" : "sidebar"}>
+      <aside
+        id="catalog-sidebar"
+        className={menuOpen ? "sidebar open" : "sidebar"}
+        onKeyDown={(event) => {
+          if (menuOpen && event.key === "Escape") closeNavigation();
+        }}
+        onBlur={(event) => {
+          const next = event.relatedTarget;
+          if (menuOpen && next !== menuButton.current && !event.currentTarget.contains(next)) {
+            setMenuOpen(false);
+          }
+        }}
+      >
         <div className="brand">
           <span className="brand-mark">
             <IconComponents size={18} />
@@ -743,61 +877,64 @@ export function App() {
             </aside>
           )}
 
-          <div className="tabs" role="tablist" aria-label="Component view">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "preview"}
-              onClick={() => setTab("preview")}
-            >
-              <IconComponents size={16} /> Preview
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "code"}
-              onClick={() => setTab("code")}
-            >
-              <IconCode size={16} /> Code
-            </button>
-          </div>
-
-          {tab === "preview" ? (
-            <section className="playground" aria-label={`${active.label} playground`}>
-              <div className="preview-stage">
-                {renderPreview()}
-                {component === "date-input" && (
-                  <footer className="preview-value-footer">
-                    <span>Temporal value</span>
-                    <code>{dateValue?.toString() ?? "null"}</code>
-                  </footer>
-                )}
-                {(component === "phone-input" || component === "birthdate-input") && (
-                  <footer className="preview-value-footer">
-                    <span>Stored value</span>
-                    <code>
-                      {(component === "birthdate-input" ? birthdateValue : phoneValue) || '""'}
-                    </code>
-                  </footer>
-                )}
-              </div>
-              <aside className="props-panel">
-                <div className="props-heading">
-                  <div>
-                    <h2>Props</h2>
-                    <p>Adjust the preview</p>
-                  </div>
+          <Tabs.Root
+            value={tab}
+            onValueChange={(value) => {
+              if (value === "preview" || value === "code") setTab(value);
+            }}
+          >
+            <Tabs.List className="tabs" aria-label="Component view" activateOnFocus>
+              <Tabs.Tab value="preview">
+                <IconComponents size={16} /> Preview
+              </Tabs.Tab>
+              <Tabs.Tab value="code">
+                <IconCode size={16} /> Code
+              </Tabs.Tab>
+            </Tabs.List>
+            <Tabs.Panel value="preview" keepMounted>
+              <section className="playground" aria-label={`${active.label} playground`}>
+                <div className="preview-stage">
+                  {renderPreview()}
+                  {component === "date-input" && (
+                    <footer className="preview-value-footer">
+                      <span>Temporal value</span>
+                      <code>{dateValue?.toString() ?? "null"}</code>
+                    </footer>
+                  )}
+                  {(component === "phone-input" || component === "birthdate-input") && (
+                    <footer className="preview-value-footer">
+                      <span>Stored value</span>
+                      <code>
+                        {(component === "birthdate-input" ? birthdateValue : phoneValue) || '""'}
+                      </code>
+                    </footer>
+                  )}
                 </div>
-                <div className="props-controls">{renderControls()}</div>
-              </aside>
-            </section>
-          ) : (
-            <CodeBlock code={code} />
-          )}
+                <aside className="props-panel">
+                  <div className="props-heading">
+                    <div>
+                      <h2>Props</h2>
+                      <p>Adjust the preview</p>
+                    </div>
+                  </div>
+                  <div className="props-controls">{renderControls()}</div>
+                </aside>
+              </section>
+            </Tabs.Panel>
+            <Tabs.Panel value="code" keepMounted>
+              <CodeBlock code={code} />
+            </Tabs.Panel>
+          </Tabs.Root>
 
           <section className="usage-section">
             <h2>Usage</h2>
             <p>Copy the source into your app, then import it from your local component path.</p>
+            {component === "textarea" && (
+              <p>
+                Use maxLength to limit total input and show the live character count. Set rows to
+                configure the fixed height. The textarea defaults to four rows.
+              </p>
+            )}
             {component === "date-input" && (
               <p>
                 Copy text-input.tsx alongside date-input.tsx and install @js-temporal/polyfill. Wrap

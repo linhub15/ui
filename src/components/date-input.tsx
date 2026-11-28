@@ -32,13 +32,15 @@ type DateInputProps = {
   className?: string;
   required?: boolean;
   disabled?: boolean;
+  /** ID of the form field's validation message for the invalid control. */
+  errorMessageId?: string;
   /** Opt in to birthdate autofill with "bday". Defaults to "off". */
   autoComplete?: "bday" | "off";
   /** An ISO calendar date, or null for an empty picker. Supports years 0000 through 9999. */
   value: Temporal.PlainDate | null;
   /** Receives a complete date, or null when the input becomes incomplete or invalid. */
   onValueChange: (value: Temporal.PlainDate | null) => void;
-  /** Reports a day range error, or null when the day is within range or empty. */
+  /** Reports the first visible date error, or null when there is none. */
   onValidationChange?: (error: string | null) => void;
 };
 
@@ -115,7 +117,7 @@ function MonthOptions() {
     <Combobox.Popup className="relative min-w-24 overflow-hidden rounded-(--ui-radius) border border-ui-border bg-ui-background text-sm text-ui-foreground shadow-md">
       <div
         ref={scrollRef}
-        className="max-h-[min(16rem,calc(var(--available-height)-2px))] scroll-py-12 [scrollbar-width:thin] [scrollbar-color:var(--ui-input)_transparent] overflow-y-auto"
+        className="max-h-[min(16rem,calc(var(--available-height)-2px))] scroll-py-12 [scrollbar-width:thin] [scrollbar-color:var(--ui-border)_transparent] overflow-y-auto"
       >
         <div ref={contentRef} className="p-1">
           <Combobox.Empty>
@@ -146,6 +148,7 @@ function DateInput({
   autoComplete = "off",
   className,
   disabled,
+  errorMessageId,
   name,
   onValidationChange,
   onValueChange,
@@ -154,6 +157,7 @@ function DateInput({
 }: DateInputProps) {
   const id = useId();
   const source = value?.toString() ?? null;
+  const [monthTouched, setMonthTouched] = useState(false);
   const [draft, setDraft] = useState(() => ({ source, published: source, parts: getParts(value) }));
   // Retain partial edits when the caller echoes the value we just published.
   const parts =
@@ -170,19 +174,23 @@ function DateInput({
   }
 
   const month = findMonth(parts.month);
+  const invalidMonth = parts.month !== "" && !month;
+  const monthError = "Enter a month from Jan to Dec or 1 to 12.";
+  const showMonthError = monthTouched && invalidMonth;
   const date = getDate(parts);
   const maxDay = getMonth(parts)?.daysInMonth ?? 31;
   const invalidDay =
     parts.day !== "" &&
     (!Number.isInteger(Number(parts.day)) || Number(parts.day) < 1 || Number(parts.day) > maxDay);
   const dayError = invalidDay ? `Enter a day from 1 to ${maxDay}.` : null;
+  const validationError = showMonthError ? monthError : dayError;
   const completeRequired = required || Boolean(parts.year || parts.month || parts.day);
   const birthdayAutofill = autoComplete === "bday";
   const ignoreAutofill = birthdayAutofill ? undefined : passwordManagerIgnore;
 
   useEffect(() => {
-    onValidationChange?.(dayError);
-  }, [dayError, onValidationChange]);
+    onValidationChange?.(validationError);
+  }, [onValidationChange, validationError]);
 
   return (
     <div
@@ -194,7 +202,7 @@ function DateInput({
         id={`${id}-year`}
         aria-label="Year"
         autoComplete={birthdayAutofill ? "bday-year" : "off"}
-        className="w-[calc(4ch+1.5rem+2px)]! text-center tabular-nums"
+        className="w-[calc(4ch+1.5rem+2px)] text-center tabular-nums"
         disabled={disabled}
         inputMode="numeric"
         maxLength={4}
@@ -234,19 +242,21 @@ function DateInput({
             id={`${id}-month`}
             aria-label="Month"
             autoComplete={birthdayAutofill ? "bday-month" : "off"}
-            className="px-2! text-center"
+            className="px-2 text-center"
             render={<TextInput />}
             placeholder="Month"
             required={completeRequired}
+            aria-invalid={showMonthError || undefined}
+            aria-describedby={showMonthError ? errorMessageId : undefined}
             ref={(input) => {
-              input?.setCustomValidity(
-                parts.month && !month ? "Enter a month from Jan to Dec or 1 to 12." : "",
-              );
+              input?.setCustomValidity(invalidMonth ? monthError : "");
             }}
             onBlur={() => {
+              setMonthTouched(true);
               if (month && parts.month !== month.label)
                 updateParts({ ...parts, month: month.label });
             }}
+            onInvalid={() => setMonthTouched(true)}
           />
           <Combobox.Portal>
             <Combobox.Positioner align="start" sideOffset={4} className="z-50">
@@ -261,7 +271,7 @@ function DateInput({
           id={`${id}-day`}
           aria-label="Day"
           autoComplete={birthdayAutofill ? "bday-day" : "off"}
-          className="[appearance:textfield] text-center aria-invalid:border-ui-destructive [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+          className="[appearance:textfield] text-center [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           disabled={disabled}
           type="number"
           inputMode="numeric"
@@ -271,6 +281,7 @@ function DateInput({
           required={completeRequired}
           value={parts.day}
           aria-invalid={invalidDay || undefined}
+          aria-describedby={invalidDay && !showMonthError ? errorMessageId : undefined}
           onChange={(event) => updateParts({ ...parts, day: event.currentTarget.value })}
         />
       </div>
