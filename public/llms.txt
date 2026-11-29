@@ -1,0 +1,15 @@
+# Birdy UI
+
+> Birdy UI is a copy-and-adapt library of React and TypeScript components, with an interactive catalog and shared Tailwind CSS styles.
+
+Choose a component in the catalog and use its Code tab for an example. Copy or adapt the component implementation, its local dependencies, and the relevant shared styles into your app. Install the packages imported by the components you use, then import the components from your local files. Birdy UI components are not published to npm.
+
+## Documentation
+
+- [Component catalog and usage examples](https://ui.birdy.dev/)
+- [Project README](https://raw.githubusercontent.com/linhub15/ui/main/README.md)
+
+## Source
+
+- [Component implementations](https://github.com/linhub15/ui/tree/main/src/components)
+- [Shared design tokens and component styles](https://raw.githubusercontent.com/linhub15/ui/main/src/styles.css)
