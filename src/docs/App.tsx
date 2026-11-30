@@ -24,6 +24,7 @@ import { DateInput } from "../components/date-input";
 import { FormField } from "../components/form-field";
 import { Label } from "../components/label";
 import { Link } from "../components/link";
+import { OtpInput } from "../components/otp-input";
 import { countries, PhoneInput } from "../components/phone-input";
 import type { CountryCode } from "../components/phone-input";
 import { SinInput } from "../components/sin-input";
@@ -37,6 +38,7 @@ type ComponentName =
   | "form-field"
   | "label"
   | "link"
+  | "otp-input"
   | "phone-input"
   | "sin-input"
   | "text-input"
@@ -45,6 +47,7 @@ type TagId = "form-control";
 type TabName = "preview" | "code";
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 type ButtonSize = "sm" | "md" | "lg" | "icon";
+type OtpValidationType = "numeric" | "alphanumeric" | "alphanumeric-insensitive";
 
 type ComponentTag = {
   id: TagId;
@@ -98,6 +101,12 @@ const components: ComponentDefinition[] = [
     id: "link",
     label: "Link",
     description: "A styled anchor for navigation between pages and resources.",
+  },
+  {
+    id: "otp-input",
+    label: "OTP Input",
+    description: "A one-time code field with grouped slots, paste support, and autofill.",
+    tags: ["form-control"],
   },
   {
     id: "text-input",
@@ -244,6 +253,11 @@ export function App() {
   const [labelRequired, setLabelRequired] = useState(false);
   const [fieldDescription, setFieldDescription] = useState(true);
   const [fieldError, setFieldError] = useState(false);
+  const [otpLength, setOtpLength] = useState<number | undefined>(6);
+  const [otpValidationType, setOtpValidationType] = useState<OtpValidationType>("numeric");
+  const [otpGrouped, setOtpGrouped] = useState(true);
+  const [otpDisabled, setOtpDisabled] = useState(false);
+  const [otpInvalid, setOtpInvalid] = useState(false);
   const [sinRequired, setSinRequired] = useState(true);
   const [sinDisabled, setSinDisabled] = useState(false);
   const [sinValue, setSinValue] = useState("");
@@ -276,6 +290,10 @@ export function App() {
   });
 
   const code = useMemo(() => {
+    if (component === "otp-input") {
+      return `import { FormField } from "@/components/ui/form-field";\nimport { Label } from "@/components/ui/label";\nimport { OtpInput } from "@/components/ui/otp-input";\n\n<FormField>\n  <Label htmlFor="verification-code">Verification code</Label>\n  <OtpInput\n    id="verification-code"\n    name="verificationCode"\n    length={${otpLength ?? 6}}\n    validationType="${otpValidationType}"${otpGrouped ? "\n    groupSize={3}" : ""}${otpDisabled ? "\n    disabled" : ""}${otpInvalid ? '\n    aria-invalid\n    aria-describedby="verification-code-error"' : ""}\n  />${otpInvalid ? '\n  <p id="verification-code-error" role="alert" className="text-xs text-ui-destructive">Enter a valid verification code.</p>' : ""}\n</FormField>`;
+    }
+
     if (component === "textarea") {
       const maxLength = textareaMaxLength === undefined ? "" : ` maxLength={${textareaMaxLength}}`;
       const rows = textareaRows === undefined ? "" : ` rows={${textareaRows}}`;
@@ -351,6 +369,11 @@ export function App() {
     labelText,
     linkExternal,
     linkVariant,
+    otpDisabled,
+    otpGrouped,
+    otpInvalid,
+    otpLength,
+    otpValidationType,
     phoneCountryCode,
     phoneDisabled,
     phoneRequired,
@@ -374,6 +397,29 @@ export function App() {
   }
 
   function renderPreview() {
+    if (component === "otp-input") {
+      return (
+        <FormField className="w-fit max-w-full">
+          <Label htmlFor="playground-otp">Verification code</Label>
+          <OtpInput
+            id="playground-otp"
+            name="verificationCode"
+            length={otpLength}
+            validationType={otpValidationType}
+            groupSize={otpGrouped ? 3 : undefined}
+            disabled={otpDisabled}
+            aria-invalid={otpInvalid || undefined}
+            aria-describedby={otpInvalid ? "playground-otp-error" : undefined}
+          />
+          {otpInvalid && (
+            <p id="playground-otp-error" className="field-error" role="alert">
+              Enter a valid verification code.
+            </p>
+          )}
+        </FormField>
+      );
+    }
+
     if (component === "textarea") {
       return (
         <FormField className="input-example">
@@ -558,6 +604,37 @@ export function App() {
   }
 
   function renderControls() {
+    if (component === "otp-input") {
+      return (
+        <>
+          <label className="control-field">
+            <span>Code length</span>
+            <input
+              type="number"
+              min={1}
+              placeholder="6"
+              value={otpLength ?? ""}
+              onChange={(event) => {
+                const input = event.currentTarget;
+                if (input.validity.valid) {
+                  setOtpLength(input.value === "" ? undefined : input.valueAsNumber);
+                }
+              }}
+            />
+          </label>
+          <SelectField
+            label="Character type"
+            value={otpValidationType}
+            options={["numeric", "alphanumeric", "alphanumeric-insensitive"]}
+            onChange={(value) => setOtpValidationType(value as OtpValidationType)}
+          />
+          <SwitchField label="Grouped slots" checked={otpGrouped} onChange={setOtpGrouped} />
+          <SwitchField label="Disabled" checked={otpDisabled} onChange={setOtpDisabled} />
+          <SwitchField label="Invalid" checked={otpInvalid} onChange={setOtpInvalid} />
+        </>
+      );
+    }
+
     if (component === "textarea") {
       return (
         <>
@@ -929,6 +1006,16 @@ export function App() {
           <section className="usage-section">
             <h2>Usage</h2>
             <p>Copy the source into your app, then import it from your local component path.</p>
+            {component === "otp-input" && (
+              <p>
+                OtpInput defaults to six digits. Set length to change the number of slots and
+                groupSize to space slots into groups. Numeric mode requests a number keypad.
+                Alphanumeric mode requests a text keyboard and preserves case. Use
+                alphanumeric-insensitive to convert letters to uppercase. Use value and
+                onValueChange for a controlled code, onValueComplete to act on a full code, or name
+                to include the code in form data.
+              </p>
+            )}
             {component === "textarea" && (
               <p>
                 Use maxLength to limit total input and show the live character count. Set rows to

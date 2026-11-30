@@ -13,6 +13,7 @@
 @layer components {
   .ui-input,
   .ui-input-group,
+  .ui-otp-input-group,
   .ui-textarea-field {
     @apply rounded-(--ui-radius) border border-ui-input bg-ui-background shadow-xs transition-[border-color,box-shadow];
   }
@@ -65,6 +66,46 @@
 
   .ui-input:is([data-invalid], [aria-invalid="true"]),
   .ui-textarea-field:has(> textarea:is([data-invalid], [aria-invalid="true"])) {
+    @apply border-ui-destructive;
+  }
+
+  .ui-otp-input {
+    @apply flex w-fit max-w-full items-center gap-2;
+  }
+
+  .ui-otp-input-group {
+    @apply flex h-10 min-w-0;
+  }
+
+  .ui-otp-input-slot {
+    @apply h-full w-10 min-w-0 bg-transparent text-center text-base text-ui-foreground tabular-nums outline-none;
+  }
+
+  .ui-otp-input-slot:first-child {
+    @apply rounded-s-[inherit];
+  }
+
+  .ui-otp-input-slot:last-child {
+    @apply rounded-e-[inherit];
+  }
+
+  .ui-otp-input-slot + .ui-otp-input-slot {
+    @apply border-s border-ui-input;
+  }
+
+  .ui-otp-input-slot:focus-visible {
+    @apply relative z-10 ring-[3px] ring-ui-ring;
+  }
+
+  .ui-otp-input:has(.ui-otp-input-slot:disabled) {
+    @apply opacity-50;
+  }
+
+  .ui-otp-input-slot:disabled {
+    @apply cursor-not-allowed;
+  }
+
+  .ui-otp-input:is([data-invalid], [aria-invalid="true"]) .ui-otp-input-group {
     @apply border-ui-destructive;
   }
 }
