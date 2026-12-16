@@ -141,7 +141,12 @@ function PhoneInput({
       </label>
       <div className="ui-input-group text-base font-normal">
         {countryCode && (
-          <div className="relative w-20 shrink-0 border-r border-ui-input">
+          <div
+            className={cn(
+              "relative w-20 shrink-0 border-r border-ui-input",
+              !disabled && "ui-pressable",
+            )}
+          >
             <select
               aria-label="Country code"
               className="absolute inset-0 z-10 h-full w-full cursor-pointer appearance-none border-0 bg-transparent text-transparent outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ui-ring disabled:cursor-not-allowed [&>option]:text-ui-foreground"

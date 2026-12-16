@@ -24,7 +24,7 @@ type ButtonVariantProps = {
 
 function buttonVariants({ variant, size }: ButtonVariantProps = {}) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--ui-radius)] font-medium transition-[color,background-color,border-color,box-shadow,transform] outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ui-ring disabled:pointer-events-none disabled:opacity-50 data-[pressed]:translate-y-px",
+    "inline-flex shrink-0 ui-pressable items-center justify-center gap-2 rounded-[var(--ui-radius)] font-medium outline-none select-none focus-visible:ring-[3px] focus-visible:ring-ui-ring disabled:pointer-events-none disabled:opacity-50",
     variants[variant ?? "primary"],
     sizes[size ?? "md"],
   );

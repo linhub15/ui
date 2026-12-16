@@ -1,3 +1,9 @@
+@reference "../styles.css";
+
+.docs-app :where(button, a[href], .control-field select, .switch-field):not(.ui-pressable) {
+  @apply ui-pressable;
+}
+
 :root {
   color-scheme: light;
   font-family:
@@ -120,9 +126,6 @@ select {
   text-decoration: none;
   font-size: 14px;
   cursor: pointer;
-  transition:
-    color 120ms ease,
-    background 120ms ease;
 }
 .nav-link:hover,
 .nav-link[aria-current="page"] {
@@ -533,6 +536,7 @@ select {
 }
 .sin-notes sup a,
 .source-footnotes a {
+  display: inline-block;
   color: var(--ui-foreground);
   text-decoration-color: var(--ui-muted-foreground);
   text-underline-offset: 3px;

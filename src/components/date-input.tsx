@@ -128,7 +128,7 @@ function MonthOptions() {
               <Combobox.Item
                 key={item.value}
                 value={item}
-                className="cursor-default rounded-md px-2 py-1.5 data-highlighted:bg-ui-muted data-selected:font-semibold"
+                className="ui-pressable cursor-default rounded-md px-2 py-1.5 data-highlighted:bg-ui-muted data-selected:font-semibold"
               >
                 {item.label}
               </Combobox.Item>

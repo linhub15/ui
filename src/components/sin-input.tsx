@@ -95,7 +95,7 @@ function SinInput({
       <div className="relative">
         <button
           type="button"
-          className="absolute inset-y-0 left-0 z-10 flex w-10 items-center justify-center rounded-l-(--ui-radius) text-ui-muted-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ui-ring focus-visible:outline-none focus-visible:ring-inset enabled:hover:text-ui-foreground disabled:opacity-50"
+          className="absolute inset-y-0 left-0 z-10 flex w-10 ui-pressable items-center justify-center rounded-l-(--ui-radius) text-ui-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ui-ring focus-visible:outline-none focus-visible:ring-inset enabled:hover:text-ui-foreground disabled:opacity-50"
           aria-label={visible ? "Hide SIN" : "Show SIN"}
           aria-pressed={visible}
           disabled={disabled}
